@@ -6,8 +6,8 @@ Instead of installing a heavy multi-skill pack that bloats every prompt and spaw
 
 ## What It Does
 
-- **Plain language before code (Phase 0 `align`):** Locks goals, user flow, acceptance criteria, and non-goals in everyday words with **zero repository scanning**. Output `.agent-work/<slug>/brief.md` doubles as your Issue Quick Brief with zero rewriting.
-- **Cheap large-repo discovery & <=300 LOC slicing (Phase 1 `plan`):** Uses a 4-layer search protocol (`AGENTS.md`/`CODEMAP.md` -> scoped `rg` + 40-80 line windows -> `ast-grep` -> optional LSP) instead of dumping whole files. Produces an exact **File Allowlist**, bottom-up stackable slices (`<=300 LOC`), and a 5-point inline self-review with no subagent overhead.
+- **Plain language before code — or adopt an existing Master Spec (Phase 0 `align`):** Starts blank-slate features in everyday words with **zero repository scanning** (`brief.md` doubles as your Issue Quick Brief). Already have a long RFC, audit report, or multi-slice roadmap doc? `yest-stack` adopts it by pointer in `state.md`, honors locked decisions without re-asking, seeds already-open MRs/Issues, carries over doc-level `Spec Guardrails` (such as file/function size caps), and plans **one active milestone at a time**.
+- **Cheap large-repo discovery & <=300 LOC slicing (Phase 1 `plan`):** Uses a 4-layer search protocol (`AGENTS.md`/`CODEMAP.md` -> scoped `rg` + 40-80 line windows -> `ast-grep` -> optional LSP) instead of dumping whole files. Produces an exact **File Allowlist**, supports both **independent (`main`)** and **stacked (`<prev-branch>`)** slices (`<=300 LOC`, auto-splitting large milestones into `2a`/`2b` sub-slices), and runs a 5-point inline self-review with no subagent overhead.
 - **Inline single-slice execution (Phase 2 `exec`):** Implements one slice cleanly inside its File Allowlist (no drive-by refactors), logs minor adjustments as `Ruling:`, redirects verbose test logs, requires fresh verification before every commit, and updates `<80`-line `state.md`.
 - **3-strike root-cause debugging (`debug` interrupt):** Interrupts immediately when tests or builds fail. Follows a 4-phase investigation logged to `debug-log.md` and enforces a hard stop after 3 failed attempts so agents stop burning quota on guesswork.
 - **Stacked Issues & MRs/PRs with squash-merge recovery (Phase 3 `ship`):** Auto-detects GitLab (`glab`) or GitHub (`gh`) with a paste-ready markdown fallback when no CLI is installed. Keeps Issues (What & Why) and MRs/PRs (How & Proof) completely free of duplication, supports **Mode A** (`1 Parent Issue : N Stacked MRs`, default) and **Mode B** (strict `1:1`), opens upper slices as `--draft`, and handles review-fix restacks and post-squash-merge `git rebase --onto --update-refs` recovery safely.
@@ -52,6 +52,7 @@ The skill works with plain file access and Git. These make it even smoother:
 
 Ask in plain English or Bahasa Indonesia:
 
+- *"Use `docs/checkout-audit-plan.md` as our master spec. Slice 1a is already in review (!210, #180)—let's plan and run Slice 1b next."*
 - *"Add automatic session renewal so active users don't get logged out mid-form. Plan it as small stacked MRs."*
 - *"Continue `.agent-work/session-renewal/state.md` — my 5h limit is almost up, let's only do what fits cleanly."*
 - *"Pecah fitur ekspor invoice ini jadi beberapa PR kecil yang gampang di-review."*
@@ -78,7 +79,7 @@ Ask in plain English or Bahasa Indonesia:
 
 Every phase persists its handoff state in `.agent-work/<slug>/state.md` (`<80` lines), so you can pause or switch agents cleanly at any arrow.
 
-See [`examples.md`](./examples.md) for four complete walkthroughs.
+See [`examples.md`](./examples.md) for five complete walkthroughs.
 
 ## Files
 
@@ -86,19 +87,19 @@ See [`examples.md`](./examples.md) for four complete walkthroughs.
 yest-skill-stack/
 ├── SKILL.md                    # State-machine router, 7 Iron Laws, handoff & pacing rules
 ├── README.md                   # Overview, install, usage
-├── examples.md                 # Four walkthroughs (feature, low-quota handoff, 3-strike debug, squash-merge restack)
+├── examples.md                 # Five walkthroughs (feature, master-spec adopt, low-quota handoff, 3-strike debug, restack)
 ├── LICENSE                     # MIT License
 ├── references/                 # Loaded on demand (only the active phase)
-│   ├── phase-align.md          # Phase 0: plain-language brief & zero-scan guardrails
-│   ├── phase-plan.md           # Phase 1: 4-layer large-repo search, slicing, inline self-review
-│   ├── phase-execute.md        # Phase 2: 30s re-entry, inline slice execution, Ruling log, 4 stop gates
+│   ├── phase-align.md          # Phase 0: plain-language brief & adopting an existing Master Spec
+│   ├── phase-plan.md           # Phase 1: 4-layer large-repo search, just-in-time slicing, inline self-review
+│   ├── phase-execute.md        # Phase 2: 30s re-entry, inline slice execution, guardrails, Ruling log, 4 stop gates
 │   ├── phase-debug.md          # Interrupt: 4-phase root-cause debugging & 3-strike escalation
 │   ├── phase-ship.md           # Phase 3: Issue/MR contract, Mode A/B, non-interactive glab/gh shipping
 │   └── git-restack.md          # Review-fix restacks, post-squash-merge rebase --onto, conflict recovery
 └── templates/
     ├── brief.md                # Everyday-language brief / Issue Quick Brief skeleton
-    ├── plan.md                 # Technical slice plan + File Allowlist skeleton
-    ├── state.md                # <80-line cross-session handoff registry skeleton
+    ├── plan.md                 # Technical slice plan + File Allowlist + Spec Guardrails skeleton
+    ├── state.md                # <80-line cross-session handoff registry + Master Spec pointer skeleton
     └── mr-pr.md                # Technical MR/PR + Stack Position table skeleton
 ```
 

@@ -1,9 +1,12 @@
 # Technical Plan — `<slug>`
 
+- **Master Spec (Optional):** `<path/to/external-spec.md or None>`
 - **Brief:** `.agent-work/<slug>/brief.md`
+- **Active Milestone:** `<All | Milestone ID>`
 - **Host / Issue Mode:** `<gitlab | github | local>` | `<mode-A | mode-B>`
 - **Base Branch:** `<main>`
-- **Total Slices:** `<N>` (each `<=300 LOC`, independently testable)
+- **Total Slices (Active Milestone):** `<N>` (each `<=300 LOC`, independently testable)
+- **Spec Guardrails:** `[None, or concrete limits/invariants inherited from Master Spec]`
 
 ## Discovery Summary (Layered Search)
 - **Project conventions & commands:** `[test / lint / typecheck / build commands from AGENTS.md or repo config]`

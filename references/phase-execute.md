@@ -17,8 +17,8 @@ When entering `exec` (especially in a fresh session or after switching agents/ac
 1. Read `.agent-work/<slug>/state.md` first, then `.agent-work/<slug>/brief.md` (if present), then **only** the active slice section of `.agent-work/<slug>/plan.md`. Do not re-read old chat transcripts or scan unrelated folders.
 2. Run `git status -sb` and `git log -n 5 --oneline` to confirm actual repo state on disk.
 3. Verify the active Git branch matches `state.md`:
-   - **Slice 1:** Cut from the base branch (`git switch -c <slice-1-branch> <base-branch>`), unless already on it.
-   - **Slice `N > 1` on top of an unmerged slice:** Cut from the previous slice's branch (`git switch -c <slice-N-branch> <slice-N-1-branch>`), never from `main`.
+   - **Independent slice (`Target: main` or default branch):** Cut from `main` (`git switch -c <slice-branch> main`), even if another unrelated slice is currently in review.
+   - **Stacked slice (`Target: <prev-branch>`):** Cut from the declared previous slice branch (`git switch -c <slice-branch> <prev-branch>`), never from `main`.
    - Record `Active Base SHA` (`git rev-parse HEAD` before edits) in `state.md`.
 
 ## Execution Loop
@@ -43,7 +43,7 @@ When entering `exec` (especially in a fresh session or after switching agents/ac
 1. Run the full slice verification command(s) fresh (targeted tests + lint/typecheck if defined in `plan.md` or `AGENTS.md`). Confirm exit code `0` and inspect the output.
 2. Inspect `git diff --stat <Active-Base-SHA>..HEAD` (or `git diff --stat` before committing):
    - Confirm zero leftover debug statements (`console.log`, temporary printouts).
-   - Confirm every touched file matches the active slice's File Allowlist (or has an explicit `Ruling:`).
+   - Confirm every touched file matches the active slice's File Allowlist (or has an explicit `Ruling:`), and confirm any `Spec Guardrails` in `plan.md` (such as max file/function length or no-wrapper rules) are satisfied.
    - Confirm `.agent-work/` is not staged (`git status -sb`).
 3. Commit with a clean conventional commit message (for example, `feat(auth): add refresh token rotation schema`).
 4. Update `.agent-work/<slug>/state.md` (keep `<80` lines):

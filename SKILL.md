@@ -23,7 +23,7 @@ compatibility: >-
   (for rebase --update-refs), ripgrep (rg), ast-grep (sg), and GitLab CLI
   (glab) or GitHub CLI (gh) for non-interactive Issue and MR/PR creation.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   standard: "agentskills.io"
 ---
 
@@ -35,7 +35,7 @@ Deliver multi-file changes in large repositories without burning context, losing
 
 Keep these non-negotiable constraints active across every phase (they sit at the top so they survive context compaction):
 
-1. **Plain language before code.** For a new feature or change request with no `brief.md`, run Phase 0 (`align`) with zero repository scanning first. Locking goals and non-goals in everyday language prevents wasted searches and doubles as the Issue quick brief.
+1. **Plain language before code (or adopt an existing spec).** For a new feature with no spec yet, run Phase 0 (`align`) with zero repository scanning to create the source-of-truth brief (`brief.md`) in everyday language. If the user already provides a master spec, audit, RFC, or roadmap file, adopt it by pointer instead of re-asking locked decisions or rewriting the whole file—extract only the active milestone's plain-language `brief.md` (Issue seed) and seed any live Issues/MRs into `state.md`.
 2. **Keep scratch state out of Git.** Before creating files under `.agent-work/`, verify `.agent-work/` is ignored (`git check-ignore -q .agent-work`). If it is not ignored, ask to add `.agent-work/` to `.gitignore` or local `.git/info/exclude` first so working notes never leak into commits.
 3. **No production edits before plan approval.** Write and confirm `.agent-work/<slug>/plan.md` before changing production code, except for explicit standalone debugging or trivial single-file fixes requested directly by the user.
 4. **Fresh verification before every claim.** Never say a slice, fix, or build passes without running the relevant verification command fresh in the current turn and inspecting its output. If a command cannot run in this environment, say so plainly.
@@ -52,7 +52,7 @@ Pick one active mode first, then read **only** its reference file from `referenc
 | Mode | When to Enter | Reference to Read |
 | :--- | :--- | :--- |
 | `resume` | User asks to continue a task or `.agent-work/<slug>/state.md` exists | Read `state.md` first, then load the single reference named in `Next Action` |
-| `align` | New feature, refactor, or change request with no `brief.md` (unless user asks to skip directly to technical planning) | `references/phase-align.md` |
+| `align` | New feature/change with no spec yet, **or** user supplies an existing master spec / audit / roadmap file to adopt | `references/phase-align.md` |
 | `plan` | Approved `brief.md` with no `plan.md`, or user explicitly skips `align` | `references/phase-plan.md` |
 | `exec` | Active slice in `plan.md` is ready to implement inline | `references/phase-execute.md` |
 | `debug` | Any test, build, typecheck, or runtime error occurs (interrupts `exec` immediately or runs standalone) | `references/phase-debug.md` |
@@ -62,9 +62,9 @@ Pick one active mode first, then read **only** its reference file from `referenc
 
 Keep cross-session state on disk so a new session or different coding agent resumes in under 30 seconds without re-reading old chat history or scanning the whole repository:
 
-- `brief.md` — Everyday-language goals, user flow, acceptance criteria, and non-goals (Phase 0 output; reused directly as the Issue Quick Brief).
-- `plan.md` — Layered discovery findings, File Allowlist per slice, function/interface signatures, exact verification commands, and stack order (Phase 1 output).
-- `state.md` — Compact live ledger kept **under 80 lines**: host (`gitlab`/`github`), `issue_mode` (`mode-A`/`mode-B`), active slice, base SHA, Stack Registry table, latest verified command output, `Ruling:` log, and one exact `Next Action`.
+- `brief.md` — Everyday-language goals, user flow, acceptance criteria, and non-goals (Phase 0 output for the feature or active milestone; reused directly as the Issue Quick Brief). When adopting an external roadmap/audit file, `state.md` links `Master Spec: <path>` so the full doc is never duplicated.
+- `plan.md` — Layered discovery findings, `Spec Guardrails` (any file/function limits or invariants from the master spec), File Allowlist per slice, independent (`main`) vs. stacked (`<prev-branch>`) targets, signatures, and exact verification commands (planned just-in-time for the active milestone).
+- `state.md` — Compact live ledger kept **under 80 lines**: optional `Master Spec` pointer, host (`gitlab`/`github`), `issue_mode` (`mode-A`/`mode-B`), active slice, base SHA, Stack Registry table (including pre-existing open/merged MRs), latest verified command output, `Ruling:` log, and one exact `Next Action`.
 - `debug-log.md` — Numbered hypotheses, commands, and observed outputs so a fresh session never repeats a dead end.
 - `logs/` — Redirected verbose test/build output so only failure lines or the last ~80 lines enter context.
 
@@ -97,8 +97,8 @@ Coding agents cannot inspect live subscription or 5-hour usage quotas automatica
 
 ## Bundled Files
 
-- [`examples.md`](./examples.md): four end-to-end walkthroughs (plain-language align to stacked MRs, low-quota Do-Now/Defer handoff, 3-strike debug escalation, and post-squash-merge restack).
-- `references/phase-align.md`: Phase 0 plain-language brief rules and zero-scan guardrails.
+- [`examples.md`](./examples.md): five end-to-end walkthroughs (plain-language align to stacked MRs, adopting an existing multi-slice audit/roadmap spec, low-quota Do-Now/Defer handoff, 3-strike debug escalation, and post-squash-merge restack).
+- `references/phase-align.md`: Phase 0 plain-language brief creation (`align`) and adopting an existing master spec / audit / roadmap (`adopt`).
 - `references/phase-plan.md`: Phase 1 4-layer large-repo search, File Allowlist, `<=300 LOC` slicing, and 5-point inline self-review.
 - `references/phase-execute.md`: Phase 2 30-second re-entry, inline slice execution, surgical edits, `Ruling:` log, and the 4 stop gates.
 - `references/phase-debug.md`: 4-phase root-cause debugging and the 3-strike architecture escalation gate.

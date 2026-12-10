@@ -4,11 +4,12 @@ Translate the confirmed `.agent-work/<slug>/brief.md` (or direct technical reque
 
 ## Rules
 
-1. **Honor `brief.md` as the behavioral contract.** Every acceptance criterion in `brief.md` must map to at least one slice, and no slice may introduce work listed under Non-Goals.
-2. **Never dump files over 250 lines during discovery.** Use the 4-layer search protocol below and read targeted 40-80 line windows around matches.
-3. **Size every slice to `<=300 LOC` and independently testable.** Each slice must compile, pass its targeted tests on top of the previous slice branch, and map cleanly to 1 reviewable MR/PR.
-4. **No subagent plan-review overhead.** Run the 5-point inline self-review yourself before presenting the plan; do not spawn separate reviewer agents per slice.
-5. **Do not edit production code in Phase 1.** Produce `plan.md` and update `state.md`, then confirm the plan with the user before entering `exec`.
+1. **Honor `brief.md` (and `Master Spec` if present) as the contract.** Every acceptance criterion in `brief.md` must map to at least one slice, no slice may introduce work listed under Non-Goals, and any `Spec Guardrails` recorded from an adopted Master Spec (such as file/function length caps or safety invariants) must be copied into `plan.md` and honored.
+2. **Plan just-in-time for multi-milestone roadmaps.** When working from an adopted multi-milestone Master Spec, build File Allowlists and steps **only for the active milestone**—never pre-plan 5-8 distant milestones upfront (they burn context and go stale). Keep later milestones queued in `state.md`.
+3. **Never dump files over 250 lines during discovery.** Use the 4-layer search protocol below and read targeted 40-80 line windows around matches.
+4. **Size every slice to `<=300 LOC` and independently testable.** If an active milestone from a Master Spec exceeds `300 LOC`, split it into sub-slices (`2a`, `2b`, `2c`) that each compile, pass targeted tests, and map cleanly to 1 reviewable MR/PR.
+5. **No subagent plan-review overhead.** Run the 5-point inline self-review yourself before presenting the plan; do not spawn separate reviewer agents per slice.
+6. **Do not edit production code in Phase 1.** Produce `plan.md` and update `state.md`, then confirm the plan with the user before entering `exec`.
 
 ## 4-Layer Large-Repo Search Protocol
 
@@ -26,9 +27,11 @@ Move down layers only when the previous layer is not enough:
    - `Create`: new files to add
    - `Modify`: existing files with target line ranges and key function/type signatures
    - `Test`: test files to add or update
-3. **Slice bottom-up for clean stacking:**
-   - Order slices so lower branches provide foundations that upper branches build on without breaking compilation or tests (for example: Slice 1 schema/types -> Slice 2 core service/domain logic -> Slice 3 API/UI wiring).
-   - Keep each slice `<=300 LOC` of net meaningful diff. If a slice looks larger, split it before writing `plan.md`.
+3. **Slice for clean delivery (independent vs. stacked):**
+   - Explicitly declare each slice's **Target** branch:
+     - **Independent slice:** targets `main` (or repo default branch) when it does not depend on an unmerged sibling MR/PR (for example, an isolated low-risk fix running in parallel with an in-review slice).
+     - **Stacked slice:** cuts bottom-up from the previous slice's branch (`<prev-branch>`) so lower branches provide foundations that upper branches build on without breaking compilation or tests (for example: `2a` types/schema -> `2b` core logic -> `2c` API/UI wiring).
+   - Keep each slice `<=300 LOC` of net meaningful diff. If an active milestone looks larger, split it into sub-slices before writing `plan.md`.
    - Assign each slice a **Session Weight** (`Light`, `Medium`, or `Heavy`) based on allowlist file count, estimated LOC, and test/build cost.
    - Omit full function bodies in `plan.md` whenever type signatures, spec values, and test assertions already make the implementation unambiguous.
 4. **Detect Git host and Issue mode:**
@@ -43,7 +46,7 @@ Move down layers only when the previous layer is not enough:
    - **Type & signature consistency:** Interfaces, payloads, and helper signatures match across slices.
    - **No vague steps:** Zero placeholders like `"handle edge cases"`, `"wire up"`, or `"TBD"`. Every step names concrete behavior and files.
    - **Failure-mode test coverage:** Top 3 realistic failure modes or edge cases have explicit tests planned.
-   - **Slice discipline:** Every slice is `<=300 LOC`, independently testable, and has a concrete verification command + expected outcome.
+   - **Slice discipline & guardrails:** Every slice is `<=300 LOC`, declares its exact `Target` (`main` or `<prev-branch>`), honors any `Spec Guardrails` from an adopted Master Spec, and has a concrete verification command + expected outcome.
 7. **Summarize and present pacing checkpoint:**
    - Summarize the slice stack in `<=12` lines (slice title, branch name, target branch, estimated LOC, Session Weight, and verification command).
    - Add a **Checkpoint & Pacing** note:

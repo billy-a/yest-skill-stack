@@ -1,6 +1,6 @@
 # Yest Stack Walkthroughs
 
-Four realistic scenarios showing how `yest-stack` keeps work plain-language first, small (`<=300 LOC`), verifiable, quota-safe while preserving code quality, and clean to ship as stacked MRs/PRs.
+Five realistic scenarios showing how `yest-stack` keeps work plain-language first (or adopts an existing master spec), small (`<=300 LOC`), verifiable, quota-safe while preserving code quality, and clean to ship as independent or stacked MRs/PRs.
 
 ---
 
@@ -53,7 +53,27 @@ The agent completes all 5 inline self-review checks (brief coverage, signature c
 
 ---
 
-## Example 2: Low-Quota Pacing & Cross-Session Handoff (Zero Quality Drop)
+## Example 2: Adopting an Existing Multi-Slice Audit / Roadmap Spec
+
+**Prompt:**
+> "Use `docs/checkout-audit-plan.md` as our master spec. Slice 1a is already in review (!210, #180). Let's start on Slice 1b next."
+
+**What `yest-stack` does (`align` Path B -> `plan` Just-in-Time):**
+1. **Zero codebase scanning during Phase 0 (`align` Path B):** Reads only the overview, delivery order, locked `Decisions` table, and Slice `1b` section of `docs/checkout-audit-plan.md`—never re-asks decisions already locked in the doc and never copies all 6 milestones into `.agent-work/`.
+2. **Seeds `.agent-work/checkout-overhaul/state.md` (<80 lines):**
+   - `Master Spec: docs/checkout-audit-plan.md`
+   - `Spec Guardrails: <=400 LOC/file, <=80 LOC/fn, delete emptied files with no wrapper left behind`
+   - Seeds the **Stack Registry** with pre-existing work and marks independent vs. stacked targets:
+     - `1a` -> `fix/180-payment-cleanup` -> Target: `main` -> `#180` / `!210` -> `In Review`
+     - `1b` -> `fix/181-receipt-status` -> Target: `main` *(independent of `1a`)* -> `Pending`
+     - `2`..`6` -> `Queued (Master Spec — plan just-in-time)`
+3. **Distills a plain-language Issue Quick Brief (`.agent-work/checkout-overhaul/brief.md`) for Slice `1b` only:** Zero internal function names or file paths—ready to pass straight to `glab issue create` in Phase 3.
+4. **Plans Slice `1b` just-in-time (`plan`):** Uses layered search only for Slice `1b` (~85 LOC, `Light`, targeting `main`), leaving Slice `2` (a larger milestone that will later split into stacked sub-slices `2a` -> `2b` -> `2c`) untouched until Slice `1b` is done.
+5. **Executes & ships independently:** Cuts `fix/181-receipt-status` from `main` (not `1a`), checks `Spec Guardrails` at closeout alongside the File Allowlist, and opens `!211` targeting `main` as **ready for review** (not `--draft`).
+
+---
+
+## Example 3: Low-Quota Pacing & Cross-Session Handoff (Zero Quality Drop)
 
 **Prompt:**
 > "Continue `.agent-work/order-export/state.md` — heads up, my 5h limit is almost up."
@@ -72,7 +92,7 @@ The agent completes all 5 inline self-review checks (brief coverage, signature c
 
 ---
 
-## Example 3: 3-Strike Root-Cause Debug Interrupt & Escalation
+## Example 4: 3-Strike Root-Cause Debug Interrupt & Escalation
 
 **Situation:** During Slice 2 of an invoice feature, `npm test -- src/billing/tax.test.ts` fails on `expected 19.99, received 20.00`.
 
@@ -97,7 +117,7 @@ The agent completes all 5 inline self-review checks (brief coverage, signature c
 
 ---
 
-## Example 4: Post-Squash-Merge Stack Recovery (`git rebase --onto`)
+## Example 5: Post-Squash-Merge Stack Recovery (`git rebase --onto`)
 
 **Prompt:**
 > "Approver just squash-merged MR !88 (`feat/412-token-schema`) into `main`. Restack the rest of the stack and mark !89 ready."

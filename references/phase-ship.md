@@ -53,9 +53,9 @@ Avoid experimental plugins such as `glab stack`; native Git (`--update-refs`, `-
    - GitHub host -> use `gh` (verify `gh auth status` if unsure).
    - If the matching CLI is missing or unauthenticated, do **not** fail silently: write `.agent-work/<slug>/issue.md` (or reuse `brief.md`) and `.agent-work/<slug>/mr-N.md` cleanly and give the user the exact copy-paste content and push command.
 3. Write the technical MR/PR body to `.agent-work/<slug>/mr-N.md` (using `templates/mr-pr.md`). Always pass bodies via `--description-file` + `--yes` (`glab`) or `--body-file` (`gh`) so the CLI never hangs waiting on an interactive text editor.
-4. Set target/base branch and draft state:
-   - **Slice 1:** targets `main` (or repo default branch), opened ready for review.
-   - **Slice `N > 1` (while `prev_mr` is unmerged):** targets `<prev_branch>` (never `main`) so the diff stays isolated to Slice `N`, and opens as `--draft`.
+4. Set target/base branch and draft state from `state.md`'s Stack Registry:
+   - **Independent slice (`Target: main` or repo default branch):** targets `main`, opened **ready for review** (even if another unrelated slice is also open in review).
+   - **Stacked slice (`Target: <prev-branch>`, while `prev_mr` is unmerged):** targets `<prev-branch>` (never `main`) so the diff stays isolated to that slice, and opens as `--draft`.
 5. Ask user confirmation, then run the matching commands:
 
 **GitLab (`glab`):**
